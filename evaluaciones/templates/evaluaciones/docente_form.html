@@ -1,0 +1,39 @@
+{% extends 'evaluaciones/base.html' %}
+{% block title %}Registrar Docente | Mi CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-lg rounded-4">
+            <div class="card-header bg-dark text-white text-center py-3 rounded-top-4">
+                <h4 class="mb-0 fw-bold">Registrar Nuevo Docente</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                    <div class="alert alert-danger" role="alert">Revisa los campos indicados antes de guardar.</div>
+                    {% endif %}
+                    {{ form.non_field_errors }}
+                    {% for hidden in form.hidden_fields %}
+                        {{ hidden }}
+                        {{ hidden.errors }}
+                    {% endfor %}
+                    {% for field in form.visible_fields %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}:</label>
+                        {{ field }}
+                        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    {% endfor %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-dark btn-lg rounded-pill shadow-sm">Guardar Docente</button>
+                        <a href="{% url 'evaluacion_list' %}" class="btn btn-outline-secondary rounded-pill">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

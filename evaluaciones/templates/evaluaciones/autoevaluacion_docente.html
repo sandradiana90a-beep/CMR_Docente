@@ -1,0 +1,23 @@
+{% extends 'evaluaciones/base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-lg rounded-4">
+            <div class="card-header bg-warning text-dark text-center py-3 rounded-top-4">
+                <h4 class="mb-0 fw-bold">Autoevaluación Docente (RF-DD10)</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3"><label class="form-label fw-bold">Puntaje (1-100):</label>{{ form.puntaje }}</div>
+                    <div class="mb-4"><label class="form-label fw-bold">Reflexión / Comentario:</label>{{ form.comentario }}</div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning fw-bold rounded-pill">Guardar Autoevaluación</button>
+                        <a href="{% url 'dashboard_docente' %}" class="btn btn-outline-secondary rounded-pill">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

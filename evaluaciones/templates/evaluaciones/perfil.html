@@ -1,0 +1,84 @@
+{% extends 'evaluaciones/base.html' %}
+{% block title %}Mi Perfil | CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-md-7">
+
+        <!-- 1. TARJETA DE CABECERA -->
+        <div class="card border-0 shadow-lg rounded-4 mb-4">
+            <div class="card-body p-4 text-center">
+                <!-- Avatar con las iniciales -->
+                <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center shadow-sm mb-3" 
+                     style="width: 120px; height: 120px; font-size: 40px; font-weight: bold;">
+                    {{ user.first_name|first }}{{ user.last_name|first }}
+                </div>
+                
+                <!-- Nombre Completo y Rol -->
+                <h3 class="fw-bold mb-1">{{ user.last_name }}, {{ user.first_name }}</h3>
+                
+                {% if is_docente %}
+                    <span class="badge bg-info text-dark fs-6 mb-3">Docente</span>
+                {% elif is_estudiante %}
+                    <span class="badge bg-success fs-6 mb-3">Estudiante</span>
+                {% else %}
+                    <span class="badge bg-danger fs-6 mb-3">Administrador</span>
+                {% endif %}
+
+                <!-- Información extra (Solo para docentes) -->
+                {% if is_docente and docente_info %}
+                <div class="text-start mt-4 px-3">
+                    <p class="mb-2 fs-6"><i class="bi bi-people-fill text-secondary me-3"></i> <strong>Programa:</strong> {{ docente_info.programa|default:"Desarrollo de Sistemas de Información" }}</p>
+                    <p class="mb-2 fs-6"><i class="bi bi-book-fill text-secondary me-3"></i> <strong>Unidad Didáctica:</strong> {{ docente_info.materia }}</p>
+                    <p class="mb-2 fs-6"><i class="bi bi-calendar-event-fill text-secondary me-3"></i> <strong>Periodo:</strong> {{ periodo_actual.nombre|default:"2025-I" }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 2. FORMULARIO DE ACTUALIZACIÓN -->
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-bottom-0 pt-4 pb-0 text-center">
+                <h5 class="fw-bold text-dark">Editar mis Datos</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Nombre:</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Apellido:</label>
+                            {{ form.last_name }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Correo Electrónico:</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Usuario (No modificable):</label>
+                        <input type="text" class="form-control bg-light" value="{{ user.username }}" disabled>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm fw-bold">Actualizar Perfil</button>
+                        <a href="{% url 'password_change' %}" class="btn btn-outline-danger rounded-pill">Cambiar Contraseña</a>
+                        
+                        <!-- Botón Volver (dinámico según el rol) -->
+                        {% if is_docente %}
+                            <a href="{% url 'dashboard_docente' %}" class="btn btn-outline-secondary rounded-pill mt-2">Volver a mi Panel</a>
+                        {% elif is_estudiante %}
+                            <a href="{% url 'lista_docentes_estudiante' %}" class="btn btn-outline-secondary rounded-pill mt-2">Volver a mis Docentes</a>
+                        {% else %}
+                            <a href="{% url 'evaluacion_list' %}" class="btn btn-outline-secondary rounded-pill mt-2">Volver al Panel Principal</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

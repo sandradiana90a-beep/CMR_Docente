@@ -1,0 +1,38 @@
+{% extends 'evaluaciones/base.html' %}
+{% block title %}Registrar Plan de Mejora | Mi CRM{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-lg rounded-4">
+            <div class="card-header bg-warning text-dark text-center py-3 rounded-top-4">
+                <h4 class="mb-0 fw-bold">Registrar Plan de Mejora</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Evaluación del Docente:</label>
+                        {{ form.evaluacion }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Descripción del Plan:</label>
+                        {{ form.descripcion }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Fecha Compromiso:</label>
+                        {{ form.fecha_compromiso }}
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Estado:</label>
+                        {{ form.estado }}
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg rounded-pill shadow-sm fw-bold">Guardar Plan</button>
+                        <a href="{% url 'evaluacion_list' %}" class="btn btn-outline-secondary rounded-pill">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

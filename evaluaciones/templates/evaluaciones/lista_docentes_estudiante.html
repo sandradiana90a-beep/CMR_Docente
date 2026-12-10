@@ -1,0 +1,23 @@
+{% extends 'evaluaciones/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-dark">Docentes a Evaluar</h2>
+    <span class="badge bg-primary fs-6">Estudiante: {{ user.first_name }} {{ user.last_name }}</span>
+</div>
+<div class="alert alert-info shadow-sm"><i class="bi bi-info-circle"></i> Selecciona al docente que deseas evaluar. Tu opinión es anónima.</div>
+<div class="row g-3">
+    {% for docente in docentes %}
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                <h5 class="fw-bold mb-1">{{ docente.nombre }} {{ docente.apellido }}</h5>
+                <p class="text-muted small mb-3">{{ docente.materia }}</p>
+                <a href="{% url 'evaluacion_estudiante' docente.pk %}" class="btn btn-info text-white rounded-pill w-100 fw-bold">Evaluar Docente</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted">No hay docentes registrados.</div>
+    {% endfor %}
+</div>
+{% endblock %}

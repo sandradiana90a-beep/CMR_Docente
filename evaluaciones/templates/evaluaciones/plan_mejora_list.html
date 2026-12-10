@@ -1,0 +1,63 @@
+{% extends 'evaluaciones/base.html' %}
+{% block title %}Planes de Mejora | CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- TÍTULO DINÁMICO SEGÚN EL FILTRO -->
+    <h2 class="fw-bold text-dark">
+        {% if request.GET.estado == 'PENDIENTE' %}
+            🔔 Notificaciones: Planes Pendientes
+        {% else %}
+            Planes de Mejora Registrados
+        {% endif %}
+    </h2>
+    
+    <div>
+        <!-- BOTÓN PARA VOLVER A VER TODOS LOS PLANES -->
+        {% if request.GET.estado %}
+            <a href="{% url 'plan_list' %}" class="btn btn-outline-secondary shadow-sm me-2">Ver Todos</a>
+        {% endif %}
+        
+        <a href="{% url 'plan_create' %}" class="btn btn-warning text-dark fw-bold shadow-sm">
+            <i class="bi bi-plus-circle"></i> Nuevo Plan
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Docente</th>
+                    <th>Descripción del Plan</th>
+                    <th>Fecha Compromiso</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plan in planes %}
+                <tr>
+                    <td class="fw-bold">{{ plan.evaluacion.docente.nombre }} {{ plan.evaluacion.docente.apellido }}</td>
+                    <td>{{ plan.descripcion }}</td>
+                    <td>{{ plan.fecha_compromiso|date:"d/m/Y" }}</td>
+                    <td>
+                        {% if plan.estado == 'PENDIENTE' %}
+                            <span class="badge bg-danger">Pendiente</span>
+                        {% elif plan.estado == 'EN_PROCESO' %}
+                            <span class="badge bg-warning text-dark">En Proceso</span>
+                        {% else %}
+                            <span class="badge bg-success">Completado</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-4 text-muted">No hay planes de mejora registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

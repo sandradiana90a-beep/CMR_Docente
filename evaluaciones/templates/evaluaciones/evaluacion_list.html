@@ -1,0 +1,185 @@
+{% extends 'evaluaciones/base.html' %}
+{% block title %}Embudo de Desempeño | CRM{% endblock %}
+
+{% block content %}
+<!-- ENCABEZADO CON BUSCADOR Y BOTONES -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <h2 class="fw-bold text-dark mb-0">Panel de Evaluaciones</h2>
+    
+    
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+        <!-- BUSCADOR -->
+        <form method="get" action="{% url 'evaluacion_list' %}" class="d-flex mb-0">
+            <input type="text" name="q" class="form-control me-2" style="width: 250px;" placeholder="Buscar docente o materia..." value="{{ query }}">
+            <button type="submit" class="btn btn-primary">Buscar</button>
+            <a href="{% url 'evaluacion_list' %}" class="btn btn-outline-secondary ms-2">Limpiar</a>
+        
+        </form>
+          
+
+        <!-- BOTONES DE ACCIÓN DE DESCARGA Y CREACIÓN -->
+        <div class="d-flex gap-2">
+            <!-- BOTÓN DE EXCEL GLOBAL -->
+            <a href="{% url 'reporte_excel' %}" class="btn btn-success shadow-sm" title="Descargar Reporte Global en Excel">
+                <i class="bi bi-file-earmark-excel"></i> Excel
+            </a>
+            
+            <!-- BOTÓN DE PDF GLOBAL -->
+            <a href="{% url 'reporte_pdf' %}" class="btn btn-danger shadow-sm" title="Descargar Reporte Global en PDF">
+                <i class="bi bi-file-earmark-pdf"></i> PDF 
+            </a>
+            
+            
+            <!-- BOTÓN NUEVA EVALUACIÓN -->
+            <a href="{% url 'evaluacion_create' %}" class="btn btn-primary shadow-sm">
+                <i class="bi bi-plus-circle"></i> Nueva Evaluación
+            </a>
+           
+
+        </div>
+    </div>
+</div>
+
+<!-- 1. TARJETAS DE KPIs DEL EMBUDO -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-primary border-4 h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase fw-bold">Total Evaluaciones</div>
+                <div class="fs-3 fw-bold text-dark mt-1">{{ total_evaluaciones }}</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-info border-4 h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase fw-bold">Puntaje Promedio</div>
+                <div class="fs-3 fw-bold text-info mt-1">{{ puntaje_promedio|floatformat:2 }}</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-warning border-4 h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase fw-bold">Avance Promedio</div>
+                <div class="fs-3 fw-bold text-warning mt-1">{{ avance_promedio|floatformat:2 }}%</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-success border-4 h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase fw-bold">Promedio ponderado</div>
+                <div class="fs-3 fw-bold text-success mt-1">{% if promedio_ponderado == None %}—{% else %}{{ promedio_ponderado|floatformat:2 }}{% endif %}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. TABLA DE EVALUACIONES CON BARRAS DE PROGRESO Y ACCIONES -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0 table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Docente</th>
+                    <th>Materia</th>
+                    <th>Etapa</th>
+                    <th>Puntaje</th>
+                    <th>Peso (%)</th>
+                    <th>Ponderado</th>
+                    <th>Avance de Metas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ev in evaluaciones %}
+                <tr>
+                    <td class="fw-bold">{{ ev.docente.nombre }} {{ ev.docente.apellido }}</td>
+                    <td>{{ ev.docente.materia }}</td>
+                    <td><span class="badge bg-secondary">{{ ev.get_etapa_display }}</span></td>
+                    <td>{{ ev.puntaje }}</td>
+                    <td>{{ ev.peso }}%</td>
+                    <td>{{ ev.puntaje_ponderado|floatformat:2 }}</td>
+                    <td style="width: 250px;">
+                        <!-- Barra de Progreso -->
+                        <div class="d-flex align-items-center">
+                            <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                                <div class="progress-bar {% if ev.porcentaje_avance >= 50 %}bg-success{% elif ev.porcentaje_avance == 0 %}bg-danger{% else %}bg-warning{% endif %}" 
+                                     role="progressbar" 
+                                     style="width: {{ ev.porcentaje_avance }}%;">
+                                </div>
+                            </div>
+                            <span class="small fw-bold">{{ ev.porcentaje_avance }}%</span>
+                        </div>
+                    </td>
+                    
+                    <!-- CELDA CON LOS BOTONES DE ACCIÓN -->
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'evaluacion_update' ev.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <a href="{% url 'evaluacion_delete' ev.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                            
+                            <!-- BOTÓN PDF INDIVIDUAL -->
+                            <a href="{% url 'reporte_pdf_individual' ev.pk %}" class="btn btn-sm btn-dark" title="Descargar Ficha PDF">
+                                PDF
+                            </a>
+                            
+                            <!-- BOTÓN EXCEL INDIVIDUAL -->
+                            <a href="{% url 'reporte_excel_individual' ev.pk %}" class="btn btn-sm btn-success" title="Descargar Ficha Excel">
+                                Excel
+                            </a>
+                            
+                            <!-- BOTÓN PLAN DE MEJORA  -->
+                            <a href="{% url 'plan_create' %}" class="btn btn-sm btn-warning text-dark fw-bold" title="Registrar Plan de Mejora">
+                                Plan
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-4 text-muted">No hay evaluaciones registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PAGINACIÓN -->
+{% if is_paginated %}
+<div class="mt-4 d-flex justify-content-center">
+    <nav aria-label="Page navigation">
+        <ul class="pagination shadow-sm">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}">&laquo; Primera</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">Anterior</a>
+                </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">
+                    Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                </span>
+            </li>
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Siguiente</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">Última &raquo;</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'evaluaciones/base.html' %}
+{% block title %}Eliminar Evaluación | Mi CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-lg rounded-4 text-center">
+            <div class="card-body p-5">
+                <h3 class="text-danger fw-bold mb-3">¿Estás seguro?</h3>
+                <p class="mb-4">¿Deseas eliminar permanentemente la evaluación de <strong>{{ object.docente.nombre }} {{ object.docente.apellido }}</strong>?</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger rounded-pill px-4">Sí, eliminar</button>
+                    <a href="{% url 'evaluacion_list' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

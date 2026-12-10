@@ -1,0 +1,79 @@
+{% extends 'evaluaciones/base.html' %}
+{% block title %}Registrar Evaluación | Mi CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-lg rounded-4">
+            <div class="card-header bg-dark text-white text-center py-3 rounded-top-4">
+                <h4 class="mb-0 fw-bold">{% if object %}Editar Evaluación{% else %}Registrar Nueva Evaluación{% endif %}</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}<div class="alert alert-danger">{{ form.errors }}</div>{% endif %}
+                    
+                    <!-- FILA 1: DOCENTE Y PERIODO -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Seleccionar Docente:</label>
+                            {{ form.docente }}
+                            <small class="text-muted d-block mt-1" style="font-size: 0.8rem;">Si no encuentras al docente, 
+                                <a href="{% url 'docente_create' %}">regístralo aquí</a>.</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Periodo Académico:</label>
+                            {{ form.periodo }}
+                        </div>
+                    </div>
+                    
+                    <hr class="my-3 text-muted">
+                    
+                    <!-- FILA 2: ETAPA Y PUNTAJES -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Etapa del Proceso:</label>
+                        {{ form.etapa }}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Puntaje:</label>
+                            {{ form.puntaje }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Avance (%):</label>
+                            {{ form.porcentaje_avance }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold" for="{{ form.peso.id_for_label }}">Peso (%):</label>
+                            {{ form.peso }}
+                            <small class="text-muted">Importancia de la evaluación (0–100%).</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Cumplimiento del sílabo (%):</label>
+                            {{ form.porcentaje_silabo }}
+                        </div>
+                    </div>
+                    <hr class="my-3 text-muted">
+
+                    <!-- FILA 3: OBSERVACIONES -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Retroalimentación / Observaciones:</label>
+                        {{ form.observaciones }}
+                    </div>
+                    
+                    <!-- BOTONES -->
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-dark btn-lg rounded-pill shadow-sm">
+                            {% if object %}Actualizar Datos{% else %}Guardar Evaluación{% endif %}
+                        </button>
+                        <a href="{% url 'evaluacion_list' %}" class="btn btn-outline-secondary rounded-pill">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

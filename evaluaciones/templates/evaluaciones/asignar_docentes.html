@@ -1,0 +1,55 @@
+{% extends 'evaluaciones/base.html' %}
+{% block title %}Asignar Docentes | Admin{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-lg rounded-4">
+            <div class="card-header bg-primary text-white text-center py-3 rounded-top-4">
+                <h4 class="mb-0 fw-bold">Asignar Docentes a Estudiante</h4>
+            </div>
+            <div class="card-body p-4">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-success">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">{{ form.estudiante.label }}:</label>
+                        {{ form.estudiante }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">{{ form.periodo.label }}:</label>
+                        {{ form.periodo }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold mb-3">{{ form.docentes.label }} (marca los 4 que le corresponden):</label>
+                        <div class="row">
+                            {% for checkbox in form.docentes %}
+                            <div class="col-md-6 mb-2">
+                                <div class="form-check">
+                                    {{ checkbox.tag }}
+                                    <label class="form-check-label ms-2" for="{{ checkbox.id_for_label }}">
+                                        {{ checkbox.choice_label }}
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold">Guardar Asignación</button>
+                        <a href="{% url 'evaluacion_list' %}" class="btn btn-outline-secondary rounded-pill">Volver al Panel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

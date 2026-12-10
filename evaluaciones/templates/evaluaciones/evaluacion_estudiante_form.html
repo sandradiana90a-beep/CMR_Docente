@@ -1,0 +1,28 @@
+{% extends 'evaluaciones/base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-lg rounded-4">
+            <div class="card-header bg-info text-white text-center py-3 rounded-top-4">
+                <h4 class="mb-0 fw-bold">Evaluación de Desempeño</h4>
+                <small class="fw-normal">{{ docente.nombre }} {{ docente.apellido }} - {{ docente.materia }}</small>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <p class="text-muted small">Califica del 1 (Muy malo) al 5 (Excelente):</p>
+                    <div class="mb-3"><label class="form-label fw-bold">1. Claridad al explicar:</label>{{ form.claridad }}</div>
+                    <div class="mb-3"><label class="form-label fw-bold">2. Dominio del tema:</label>{{ form.dominio }}</div>
+                    <div class="mb-3"><label class="form-label fw-bold">3. Puntualidad:</label>{{ form.puntualidad }}</div>
+                    <div class="mb-4"><label class="form-label fw-bold">4. Metodología de enseñanza:</label>{{ form.metodologia }}</div>
+                    <div class="mb-4"><label class="form-label fw-bold">Comentario (opcional):</label>{{ form.comentario }}</div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-info text-white fw-bold rounded-pill">Enviar Evaluación</button>
+                        <a href="{% url 'lista_docentes_estudiante' %}" class="btn btn-outline-secondary rounded-pill">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

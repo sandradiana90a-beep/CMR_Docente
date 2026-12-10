@@ -1,0 +1,57 @@
+{% extends 'evaluaciones/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-dark">Mi Panel de Desempeño</h2>
+    <span class="badge bg-primary fs-6">Docente: {{ user.first_name }} {{ user.last_name }}</span>
+</div>
+<div class="alert alert-info shadow-sm"><i class="bi bi-info-circle"></i> Bienvenido/a. Aquí puedes consultar tus resultados y realizar tu autoevaluación.</div>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-bold">Mis Evaluaciones</div>
+    <div class="card-body p-0 table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr><th>Materia</th><th>Etapa</th><th>Puntaje</th><th>Peso (%)</th><th>Ponderado</th><th>Avance</th><th>Sílabo</th><th>Retroalimentación</th></tr></thead>
+            <tbody>
+                {% for ev in evaluaciones %}
+                <tr>
+                    <td class="fw-bold">{{ ev.docente.materia }}</td>
+                    <td><span class="badge bg-secondary">{{ ev.get_etapa_display }}</span></td>
+                    <td>{{ ev.puntaje }}</td>
+                    <td>{{ ev.peso }}%</td>
+                    <td>{{ ev.puntaje_ponderado|floatformat:2 }}</td>
+                    <td style="width: 200px;">
+                        <div class="d-flex align-items-center">
+                            <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                                <div class="progress-bar {% if ev.porcentaje_avance >= 50 %}bg-success{% else %}bg-warning{% endif %}" style="width: {{ ev.porcentaje_avance }}%;"></div>
+                            </div>
+                            <span class="small fw-bold">{{ ev.porcentaje_avance }}%</span>
+                        </div>
+                    </td>
+                    <td><span class="badge {% if ev.porcentaje_silabo >= 80 %}bg-success{% else %}bg-warning{% endif %}">{{ ev.porcentaje_silabo }}%</span></td>
+                    <td>{{ ev.observaciones|default:"Sin observaciones" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center py-4 text-muted">Aún no tienes evaluaciones registradas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-bold">Mis Autoevaluaciones</div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr><th>Fecha</th><th>Puntaje</th><th>Comentario</th></tr></thead>
+            <tbody>
+                {% for auto in autoevaluaciones %}
+                <tr><td>{{ auto.fecha|date:"d/m/Y" }}</td><td>{{ auto.puntaje }}/100</td><td>{{ auto.comentario }}</td></tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-center py-4 text-muted">No has realizado autoevaluaciones.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white text-end">
+        <a href="{% url 'autoevaluacion_docente' %}" class="btn btn-warning fw-bold rounded-pill">Realizar Autoevaluación (RF-DD10)</a>
+    </div>
+</div>
+{% endblock %}
